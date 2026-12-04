@@ -434,6 +434,21 @@ void my_lms(float const * y, float const * x, float * xhat, float * e, int block
 	 *   lms_coeffs += 2 * mu * y_book * e[n];      //Use some type of loop to update the vector lms_coeffs with the vector y multiplied by scalars 2, mu, e[n].
 	 * }
 	 * ...to here */
+	int n;
+	for (n = 0; n < block_size; n++) {
+		float *y_book = &lms_state[n];
+		float estimate;
+		int k;
+
+		arm_dot_prod_f32(lms_coeffs, y_book, lms_taps, &estimate);
+		xhat[n] = estimate;
+		e[n] = x[n] - estimate;
+
+		/* h(n) = h(n-1) + 2 * mu * y(n) * e(n). */
+		for (k = 0; k < lms_taps; k++) {
+			lms_coeffs[k] += 2.0f * lms_mu * y_book[k] * e[n];
+		}
+	}
 #endif
 
 	/* Update lms state, ensure the lms_taps-1 first values correspond to the
